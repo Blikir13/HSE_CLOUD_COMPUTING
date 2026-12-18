@@ -1,0 +1,23 @@
+#cloud-config
+ssh_pwauth: false
+users:
+  - name: ubuntu
+    shell: /bin/bash
+    groups: [sudo]
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${jsonencode(ssh_public_key)}
+
+package_update: true
+packages: [ca-certificates, curl]
+
+write_files:
+  - path: /usr/local/sbin/install-code-server
+    owner: root:root
+    permissions: '0700'
+    content: |
+      ${indent(6, installer)}
+
+runcmd:
+  - [/usr/local/sbin/install-code-server]
