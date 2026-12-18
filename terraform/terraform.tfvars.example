@@ -1,0 +1,6 @@
+cloud_id = "YOUR_CLOUD_ID"
+folder_id = "YOUR_FOLDER_ID"
+zone = "ru-central1-a"
+student_prefix = "hw1-tf"
+client_cidr = "203.0.113.10/32"
+ssh_public_key = "ssh-ed25519 REPLACE_WITH_PUBLIC_KEY"
