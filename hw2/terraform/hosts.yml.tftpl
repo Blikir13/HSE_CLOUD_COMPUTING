@@ -1,0 +1,23 @@
+all:
+  vars:
+    ansible_user: ubuntu
+    ansible_ssh_private_key_file: ${jsonencode(key)}
+    ansible_ssh_common_args: "-o ProxyJump=ubuntu@${bastion} -o StrictHostKeyChecking=accept-new"
+
+  children:
+    nginx_nodes:
+      hosts:
+        nginx:
+          ansible_host: ${nginx}
+
+    backends:
+      hosts:
+%{ for i, ip in backend_ips ~}
+        app${i + 1}:
+          ansible_host: ${ip}
+%{ endfor ~}
+
+    clickhouse_nodes:
+      hosts:
+        db:
+          ansible_host: ${db}

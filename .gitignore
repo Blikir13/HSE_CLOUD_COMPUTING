@@ -1,0 +1,37 @@
+# OpenTofu
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+*.tfplan
+*.plan
+tfplan*
+crash*.log
+.terraformrc
+terraform.rc
+
+# SSH and cloud credentials
+.env
+.env.*
+*.pem
+*.key
+*.pub
+*.json
+id_rsa*
+id_ed25519*
+known_hosts*
+ssh_config
+
+# Ansible and Python
+hw2/ansible/inventory/hosts.yml
+*.retry
+.venv/
+__pycache__/
+*.pyc
+
+# Local files
+.DS_Store
+*.log
+*.mov
+*.mp4
+*.zip

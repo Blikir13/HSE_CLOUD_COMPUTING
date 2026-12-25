@@ -1,0 +1,29 @@
+- name: Copy Logbroker
+  ansible.builtin.copy:
+    src: logbroker.py
+    dest: /opt/logbroker.py
+    mode: '0644'
+  notify: Restart Logbroker
+
+- name: Install systemd unit
+  ansible.builtin.template:
+    src: logbroker.service.j2
+    dest: /etc/systemd/system/logbroker.service
+    mode: '0644'
+  notify: Restart Logbroker
+
+- ansible.builtin.meta: flush_handlers
+
+- name: Enable service
+  ansible.builtin.systemd_service:
+    name: logbroker
+    enabled: true
+    state: started
+
+- name: Wait for backend
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8080/healthcheck
+  register: health
+  retries: 15
+  delay: 2
+  until: health.status == 200
