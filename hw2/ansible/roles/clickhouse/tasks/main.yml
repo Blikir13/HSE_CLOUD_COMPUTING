@@ -1,0 +1,58 @@
+- name: Install Docker
+  ansible.builtin.apt:
+    name: docker.io
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Start Docker
+  ansible.builtin.service:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Create persistent data directory
+  ansible.builtin.file:
+    path: /srv/clickhouse
+    state: directory
+    mode: '0750'
+    owner: '101'
+    group: '101'
+
+- name: Check container
+  ansible.builtin.command: docker container inspect clickhouse-server
+  register: container
+  failed_when: container.rc not in [0, 1]
+  changed_when: false
+
+- name: Start ClickHouse on the private IP
+  ansible.builtin.command: >-
+    docker run -d --name clickhouse-server --restart unless-stopped
+    --ulimit nofile=262144:262144
+    -e CLICKHOUSE_SKIP_USER_SETUP=1
+    -p {{ ansible_host }}:8123:8123
+    -v /srv/clickhouse:/var/lib/clickhouse
+    dockerhub.timeweb.cloud/clickhouse/clickhouse-server:24.8@sha256:1ffa82edee000a42c09313bd9f1293d94c570aee74babc1b3ca9983a35fa597b
+  when: container.rc != 0
+
+- name: Start stopped container
+  ansible.builtin.command: docker start clickhouse-server
+  when: container.rc == 0 and not (container.stdout | from_json)[0].State.Running
+
+- name: Wait for ClickHouse
+  ansible.builtin.uri:
+    url: "http://{{ ansible_host }}:8123/ping"
+  register: ping
+  retries: 45
+  delay: 2
+  until: ping.status == 200
+
+- name: Create MergeTree table
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - clickhouse-server
+      - clickhouse-client
+      - --query
+      - "{{ lookup('file', 'logs.sql') }}"
+  changed_when: false

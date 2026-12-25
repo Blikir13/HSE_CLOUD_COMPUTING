@@ -1,0 +1,16 @@
+[Unit]
+Description=Logbroker on {{ inventory_hostname }}
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+StateDirectory=logbroker
+Environment=BACKEND={{ inventory_hostname }}
+Environment=CLICKHOUSE=http://{{ hostvars['db'].ansible_host }}:8123
+ExecStart=/usr/bin/python3 -u /opt/logbroker.py
+Restart=on-failure
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

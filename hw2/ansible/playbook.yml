@@ -1,0 +1,20 @@
+---
+- name: База данных
+  hosts: clickhouse_nodes
+  become: true
+  roles:
+    - clickhouse
+
+- name: Сборщики логов
+  hosts: backends
+  become: true
+  serial: 1
+  any_errors_fatal: true
+  roles:
+    - logbroker
+
+- name: Балансировщик
+  hosts: nginx_nodes
+  become: true
+  roles:
+    - nginx

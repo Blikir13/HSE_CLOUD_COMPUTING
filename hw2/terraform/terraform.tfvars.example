@@ -1,0 +1,6 @@
+cloud_id      = "CLOUD_ID"
+folder_id     = "FOLDER_ID"
+admin_cidr    = "203.0.113.1/32"
+zone          = "ru-central1-a"
+backend_count = 2
+ssh_key       = "~/.ssh/yc_hw1"
